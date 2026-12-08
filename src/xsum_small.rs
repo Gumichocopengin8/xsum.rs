@@ -288,22 +288,31 @@ impl Xsum for XsumSmall {
             if (ivalue & 3) == 3 {
                 // extra bits are 11
                 should_round_away_from_zero = true;
-            }
-
-            if lower == 0 {
-                // see if any lower bits are non-zero
-                while j > 0 {
-                    j -= 1;
-                    if self.m_sacc.m_chunk[j as usize] != 0 {
-                        lower = 1;
-                        break;
+            } else if (ivalue & 3) <= 1 {
+                // extra bits are 00 or 01
+                // TODO: this is not required,
+                // but removing the branch would change the logic
+                should_round_away_from_zero = false;
+            } else if (ivalue & 4) == 0 {
+                // low bit is 0 (even), extra bits are 10
+                // TODO: this is not required,
+                // but removing the branch would change the logic
+                should_round_away_from_zero = false;
+            } else {
+                if lower == 0 {
+                    // see if any lower bits are non-zero
+                    while j > 0 {
+                        j -= 1;
+                        if self.m_sacc.m_chunk[j as usize] != 0 {
+                            lower = 1;
+                            break;
+                        }
                     }
                 }
-            }
-
-            if lower == 0 {
-                // low bit 1 (odd), extra bits are 10, lower bits are all 0
-                should_round_away_from_zero = true;
+                if lower == 0 {
+                    // low bit 1 (odd), extra bits are 10, lower bits are all 0
+                    should_round_away_from_zero = true;
+                }
             }
         }
 
