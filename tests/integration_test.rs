@@ -23,6 +23,23 @@ fn basic() {
         0.30000000000000004,
     );
     same_value(&[1e30, 0.1, -1e30], 0.1);
+    same_value(&[-1.0, -2.0, -3.0], -6.0);
+    same_value(&[-0.1], -0.1);
+    same_value(&[-0.1, -0.1], -0.2);
+    same_value(&[f64::MIN], f64::MIN);
+}
+
+#[test]
+fn negative_rounding() {
+    const ULP: f64 = f64::EPSILON; // gap between neighboring f64 values in [1, 2)
+
+    // less than half a gap past -1.0: round back to -1.0
+    same_value(&[-1.0, -ULP / 4.0], -1.0);
+    // exactly half a gap (a tie): round to the neighbor with an even last bit
+    same_value(&[-1.0, -ULP / 2.0], -1.0);
+    same_value(&[-1.0 - ULP, -ULP / 2.0], -1.0 - ULP - ULP);
+    // more than half a gap: round away from zero
+    same_value(&[-1.0, -ULP / 2.0, -ULP / 4.0], -1.0 - ULP);
 }
 
 #[test]
